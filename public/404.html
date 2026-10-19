@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Page not found · Minkai Safaris</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#E9C9A0" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* Served by Cloudflare Pages with a real 404 status for any URL that is not a file
+       or a rewritten route (public/_redirects). The CSP blocks inline scripts, so this
+       page is HTML + CSS only. Links are absolute so it works at any URL depth.
+       Both buttons are checked at build time by scripts/check-404.mjs. */
+    :root{--forest:#1B3A2D;--forest-deep:#12281F;--gold:#C9A84C;--cream:#FAF7F2}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{-webkit-text-size-adjust:100%}
+    body{
+      min-height:100vh;min-height:100svh;position:relative;overflow-x:hidden;color:var(--forest);
+      font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:#E9C9A0;
+    }
+    .bg{
+      position:fixed;inset:0;z-index:0;
+      background:#E9C9A0 url("/404/savanna.jpg") 62% 50%/cover no-repeat;
+    }
+    /* Retina and large screens get the 2x file (pre-sharpened, 363 KB); everyone else keeps the 174 KB one. */
+    @media (min-resolution:1.5dppx),(min-width:1700px){.bg{background-image:url("/404/savanna-2x.jpg")}}
+    /* soft wash behind the copy so it stays readable on any screen */
+    .bg::after{
+      content:"";position:absolute;inset:0;
+      background:radial-gradient(ellipse 62% 70% at 14% 36%,rgba(250,247,242,.5) 0%,rgba(250,247,242,.22) 55%,rgba(250,247,242,0) 100%);
+    }
+    .page{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+      padding:clamp(26px,4.2vw,40px) clamp(24px,8vw,124px) 0}
+    .brand{display:inline-block;line-height:0;width:clamp(150px,15vw,205px)}
+    .brand img{width:100%;height:auto;display:block}
+
+    main{flex:1;display:flex;flex-direction:column;justify-content:center;
+      padding:clamp(40px,8vh,96px) 0 clamp(40px,8vh,96px) clamp(0px,2.6vw,40px);max-width:640px}
+    .eyebrow{display:flex;align-items:center;gap:14px;font-size:13px;letter-spacing:.3em}
+    .eyebrow::before{content:"";width:60px;height:1px;background:var(--forest)}
+    h1{
+      margin-top:clamp(18px,3vh,30px);font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+      font-weight:600;color:var(--forest);font-size:clamp(46px,6.1vw,76px);line-height:1.04;letter-spacing:-.012em;
+    }
+    .lead{margin-top:clamp(22px,3.4vh,32px);max-width:34ch;font-size:clamp(16px,1.35vw,18px);line-height:1.62;color:rgba(18,40,31,.88)}
+    .ask{margin-top:clamp(24px,3.6vh,34px);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(18,40,31,.85)}
+    .actions{margin-top:18px;display:flex;flex-wrap:wrap;gap:16px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;padding:0 28px;border-radius:999px;
+      font-size:12.5px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;text-decoration:none;
+      transition:transform .15s ease,background .15s ease,box-shadow .15s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn:focus-visible{outline:3px solid var(--forest);outline-offset:3px}
+    .btn-solid{background:var(--forest);color:var(--cream);box-shadow:0 8px 22px rgba(18,40,31,.28)}
+    .btn-solid:hover{background:var(--forest-deep)}
+    .btn-line{border:1.5px solid var(--forest);color:var(--forest);background:rgba(250,247,242,.55)}
+    .btn-line:hover{background:rgba(250,247,242,.7)}
+    .arrow{font-size:16px;letter-spacing:0;line-height:1}
+
+    .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+      padding:18px 0 max(22px,env(safe-area-inset-bottom));font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cream)}
+    .foot span{display:flex;align-items:center;gap:16px}
+    .foot span::before{content:"";width:60px;height:1px;background:var(--cream);opacity:.85}
+    .foot a{color:var(--cream);text-decoration:none;display:inline-flex;gap:10px;align-items:center}
+    .foot a:hover{text-decoration:underline}
+    .foot,.foot a{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+
+    @media (max-width:760px){
+      .bg{background-position:74% 50%}
+      /* on a phone the photo is mostly sky behind the copy, so wash from the top instead */
+      .bg::after{background:linear-gradient(180deg,rgba(250,247,242,.62) 0%,rgba(250,247,242,.38) 46%,rgba(250,247,242,0) 78%)}
+      .page{padding-top:max(28px,env(safe-area-inset-top))}
+      main{padding:clamp(44px,9vh,76px) 0 40px;max-width:none}
+      .eyebrow{font-size:12px}
+      h1{margin-top:22px;font-size:clamp(40px,11.4vw,50px);line-height:1.1;max-width:10.5em}
+      .lead{margin-top:26px;font-size:16.5px;line-height:1.68;max-width:30ch}
+      .ask{margin-top:32px;letter-spacing:.15em}
+      .actions{flex-direction:column;gap:14px;margin-top:16px;max-width:340px}
+      .btn{width:100%}
+      .btn-line{background:rgba(250,247,242,.92);border-color:var(--forest)}
+      .foot{justify-content:flex-start;font-size:11px}
+      .foot a{display:none} /* the two buttons above already cover it */
+    }
+    @media (max-width:360px){h1{font-size:38px}}
+    @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="page">
+    <a class="brand" href="/" aria-label="Minkai Safaris, home">
+      <img src="/404/minkai-wordmark.png" alt="Minkai Safaris" width="900" height="278" />
+    </a>
+
+    <main>
+      <p class="eyebrow">404</p>
+      <h1>Looks like you&rsquo;ve wandered off the map.</h1>
+      <p class="lead">The page you&rsquo;re looking for doesn&rsquo;t exist &mdash; but the journey is still very much real.</p>
+      <p class="ask">Why not head back to the journey?</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="/"><span class="arrow" aria-hidden="true">&larr;</span> Back to homepage</a>
+        <a class="btn btn-line" href="/#experiences">Explore our safaris <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+    </main>
+
+    <div class="foot">
+      <span>Lost in Kenya. On purpose.</span>
+      <a href="/">Let&rsquo;s get you back on track <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </div>
+  </div>
+</body>
+</html>

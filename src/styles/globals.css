@@ -1,0 +1,120 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Brand tokens — Minkai Safaris.
+  Literal hex values live in tailwind.config.js (colors.minkai.*) for anywhere
+  a designer needs the exact brand color. These HSL variables exist only to
+  drive the shadcn-style component primitives (Button, Dialog, Select, etc.)
+  that expect --background/--primary/--accent as CSS variables.
+*/
+@layer base {
+  :root {
+    --background: 39 38% 95%; /* sun-bleached paper */
+    --foreground: 30 55.6% 7.1%; /* charcoal #1C1208 */
+
+    --card: 39 43% 98%;
+    --card-foreground: 30 55.6% 7.1%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 55.6% 7.1%;
+
+    --primary: 157 36% 17%; /* acacia shade */
+    --primary-foreground: 37.5 44.4% 96.5%;
+
+    --secondary: 34 35% 91%; /* warm canvas */
+    --secondary-foreground: 154.8 36.5% 16.7%;
+
+    --muted: 34 24% 89%;
+    --muted-foreground: 29 16% 39%;
+
+    --accent: 43 53% 54%; /* late-afternoon ochre */
+    --accent-foreground: 30 55.6% 7.1%;
+
+    --destructive: 0 62% 42%;
+    --destructive-foreground: 37.5 44.4% 96.5%;
+
+    --border: 35 24% 82%;
+    --input: 35 24% 82%;
+    --ring: 44.2 53.6% 54.3%;
+
+    --radius: 0.3rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+  }
+
+  ::selection {
+    background: hsl(var(--accent) / 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--accent));
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .container-prose {
+    max-width: 68ch;
+  }
+
+  .minkai-grain {
+    position: relative;
+  }
+
+  .minkai-grain::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+  }
+
+  .minkai-eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[0.22em];
+  }
+
+  .minkai-rise {
+    animation: minkai-rise 700ms cubic-bezier(.22,.8,.24,1) both;
+  }
+
+  @keyframes minkai-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

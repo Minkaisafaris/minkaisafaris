@@ -92,7 +92,7 @@ export function CruiserIdle({ small = false }: { small?: boolean }) {
         className="absolute inset-0 z-10 h-full w-full select-none object-contain drop-shadow-lg"
         draggable={false}
       />
-      <canvas ref={canvasRef} className="absolute inset-0 z-0 h-full w-full pointer-events-none" />
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 z-0 h-full w-full pointer-events-none" />
     </div>
   );
 }

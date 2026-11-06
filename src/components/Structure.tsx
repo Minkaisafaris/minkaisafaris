@@ -50,7 +50,7 @@ export function Structure() {
                   <span className="flex items-center gap-3 text-sm font-medium text-minkai-forest"><CircleHelp size={17} className="text-minkai-gold-deep" /> {title}</span>
                   <ChevronDown size={17} className={`shrink-0 text-minkai-forest/50 transition-transform ${openNote === index ? "rotate-180" : ""}`} />
                 </button>
-                {openNote === index && <p className="pb-5 pl-8 text-sm leading-relaxed text-minkai-charcoal/65">{body}</p>}
+                <p hidden={openNote !== index} className="pb-5 pl-8 text-sm leading-relaxed text-minkai-charcoal/65">{body}</p>
               </div>
             ))}
           </div>

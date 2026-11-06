@@ -55,7 +55,7 @@ export function Footer() {
         {/* Bottom row */}
         <div className="order-6 flex flex-col gap-3 text-center text-xs text-minkai-cream/35 sm:col-start-1 sm:row-start-3 sm:self-start sm:pt-8 sm:text-left">
           <span>Private experiences across Kenya.</span>
-          <span className="text-minkai-cream/30">© {new Date().getFullYear()} Minkai Safaris. All rights reserved.</span>
+          <span className="text-minkai-cream/30" suppressHydrationWarning>© {new Date().getFullYear()} Minkai Safaris. All rights reserved.</span>
         </div>
         <div className="order-7 text-center text-xs text-minkai-cream/35 sm:col-start-3 sm:row-start-3 sm:self-start sm:pt-8 sm:text-right">
           <a href="/verify" className="hover:text-minkai-gold">Verify a booking</a>

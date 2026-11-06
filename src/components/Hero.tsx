@@ -30,9 +30,9 @@ export function Hero({ onBook }: { onBook: () => void }) {
           <Button variant="gold" size="lg" onClick={onBook}>
             Find your experience
           </Button>
-          <button type="button" onClick={() => document.getElementById("experiences")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex h-14 items-center gap-2 px-3 text-sm text-minkai-cream/65 transition-colors hover:text-minkai-cream">
+          <a href="#experiences" onClick={(e) => { e.preventDefault(); document.getElementById("experiences")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex h-14 items-center gap-2 px-3 text-sm text-minkai-cream/65 transition-colors hover:text-minkai-cream">
             See the four routes <ArrowDown size={15} />
-          </button>
+          </a>
         </div>
         </div>
         <div className="minkai-rise relative lg:mt-16" style={{ animationDelay: "160ms" }}>

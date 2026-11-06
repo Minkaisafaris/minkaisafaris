@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "check:404": "node scripts/check-404.mjs",
-    "build": "node scripts/check-404.mjs && vite build --config vite.config.ts && node scripts/postbuild.mjs",
+    "build": "node scripts/check-404.mjs && vite build --config vite.config.ts && vite build --config vite.config.ts --ssr src/entry-server.tsx --outDir dist/server && node scripts/postbuild.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -b",
     "lint": "oxlint src"

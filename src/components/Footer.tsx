@@ -5,6 +5,7 @@ import { MINKAI_EMAIL, WHATSAPP_URL, WHATSAPP_DISPLAY } from "@/lib/env";
  * horizon, the wordmark sits under it, brand/contact on the left and right.
  * Mobile: everything stacks and centres, emblem first, wordmark right under it.
  * Sizes are fixed on purpose so the artwork detail stays visible: emblem 280px, wordmark 272px.
+ * The wordmark is the reversed (cream) SVG because the footer is dark; the colour version is /logo-wordmark.svg.
  */
 export function Footer() {
   return (
@@ -21,10 +22,10 @@ export function Footer() {
 
         {/* Wordmark */}
         <img
-          src="/logo-wordmark.png"
+          src="/logo-wordmark-light.svg"
           alt="Minkai Safaris"
           width={272}
-          height={85}
+          height={75}
           className="order-2 mx-auto h-auto w-[272px] max-w-full sm:col-start-2 sm:row-start-3 sm:pt-8"
         />
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 
 const SITE_KEY = "0x4AAAAAADRvaTz0SvJFkDR4";
 
@@ -12,65 +12,60 @@ declare global {
           callback: (token: string) => void;
           "error-callback"?: () => void;
           "expired-callback"?: () => void;
-          execution?: "render" | "execute";
           appearance?: "always" | "execute" | "interaction-only";
         },
       ) => string;
       reset: (id?: string) => void;
+      remove: (id: string) => void;
     };
   }
 }
 
 /**
- * Renders an invisible ("interaction-only") Turnstile widget the first time
- * the form is opened, and hands back a getToken()/reset() pair for the
- * submit handler to use. Same site key and behavior as before — this used
- * to be a raw <script> block in index.html that injected a DOM node by
- * hand; it's a hook now so it lives with the component that uses it.
+ * Turnstile lives INSIDE the booking form: mount `containerRef` there. A widget is rendered when the
+ * form appears and removed when it leaves, so every attempt gets a fresh single-use token and any
+ * challenge is visible and clickable. The token only proves something if the mailer Worker verifies it.
  */
 export function useTurnstile() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const widgetId = useRef<string | null>(null);
   const token = useRef<string | null>(null);
+  const widgetId = useRef<string | null>(null);
+  const poll = useRef<number | undefined>(undefined);
 
-  const ensureRendered = useCallback(() => {
-    if (widgetId.current || !window.turnstile) return;
-    const container = document.createElement("div");
-    container.style.position = "absolute";
-    container.style.opacity = "0";
-    container.style.pointerEvents = "none";
-    container.style.height = "0";
-    document.body.appendChild(container);
-    containerRef.current = container;
+  const containerRef = useCallback((node: HTMLDivElement | null) => {
+    window.clearInterval(poll.current);
+    if (widgetId.current) window.turnstile?.remove(widgetId.current);
+    widgetId.current = null;
+    token.current = null;
+    if (!node) return;
 
-    widgetId.current = window.turnstile.render(container, {
-      sitekey: SITE_KEY,
-      callback: (t) => {
-        token.current = t;
-      },
-      "error-callback": () => {
-        token.current = null;
-      },
-      "expired-callback": () => {
-        token.current = null;
-        if (widgetId.current) window.turnstile?.reset(widgetId.current);
-      },
-      execution: "render",
-      appearance: "interaction-only",
-    });
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      containerRef.current?.remove();
+    const render = () => {
+      if (!window.turnstile) return false;
+      widgetId.current = window.turnstile.render(node, {
+        sitekey: SITE_KEY,
+        appearance: "interaction-only",
+        callback: (t) => {
+          token.current = t;
+        },
+        "error-callback": () => {
+          token.current = null;
+        },
+        "expired-callback": () => {
+          token.current = null;
+          if (widgetId.current) window.turnstile?.reset(widgetId.current);
+        },
+      });
+      return true;
     };
+
+    // The Turnstile script loads async, so it may not be there yet.
+    if (!render()) {
+      poll.current = window.setInterval(() => {
+        if (render()) window.clearInterval(poll.current);
+      }, 250);
+    }
   }, []);
 
   const getToken = useCallback(() => token.current, []);
-  const reset = useCallback(() => {
-    token.current = null;
-    if (widgetId.current) window.turnstile?.reset(widgetId.current);
-  }, []);
 
-  return { ensureRendered, getToken, reset };
+  return { containerRef, getToken };
 }

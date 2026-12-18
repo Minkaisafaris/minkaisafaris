@@ -1,11 +1,15 @@
 /**
- * Site-wide configuration.
+ * Site-wide config constants.
  *
- * PUBLIC_API_BASE is the public, unauthenticated Minkai Admin API used
- * for published pricing and booking verification.
+ * PUBLIC_API_BASE — Minkai Admin's public, unauthenticated API
+ * (server/public-api.ts: GET /pricing, GET /verify/:ref). This is a
+ * PLACEHOLDER until Alfred's Railway deploy is live — see DEPLOY_GUIDE.md
+ * "Swapping in the real Admin API URL" for the one-line change + redeploy
+ * steps. Until it's set, PricingPanel and the /verify page show a clear
+ * "temporarily unavailable" state — never a stale or invented number.
  *
- * Configure VITE_PUBLIC_API_BASE in the deployment environment.
- * Use the API origin only, with no trailing slash.
+ * Set at build time via Cloudflare Pages env var VITE_PUBLIC_API_BASE
+ * (or a local .env for dev). No trailing slash.
  */
 export const PUBLIC_API_BASE: string = (import.meta.env.VITE_PUBLIC_API_BASE as string | undefined)?.replace(
   /\/$/,

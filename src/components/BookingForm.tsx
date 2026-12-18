@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,8 +17,8 @@ import { MAILER_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from "@/lib/env";
 import { CruiserDriving } from "@/components/cruiser/CruiserDriving";
 
 const schema = z.object({
-  name: z.string().trim().min(2, "Full name required"),
-  email: z.string().trim().email("Valid email required"),
+  name: z.string().trim().min(2, "Full name required").max(100, "Name is too long"),
+  email: z.string().trim().max(254, "Email is too long").email("Valid email required"),
   phone: z
     .string()
     .trim()
@@ -49,6 +49,11 @@ export function BookingForm({
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [phase, setPhase] = useState<Phase>("form");
   const [errorMessage, setErrorMessage] = useState("");
+  const [arrived, setArrived] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [checkPending, setCheckPending] = useState(false);
+  // Bumped on every submit and reset, so a late reply from an abandoned attempt is ignored.
+  const attempt = useRef(0);
   const turnstile = useTurnstile();
   const departures = useMemo(() => getUpcomingDepartures(), []);
 
@@ -76,13 +81,30 @@ export function BookingForm({
         guests: "2",
         notes: "",
       });
+      attempt.current += 1;
       setPhase("form");
       setErrorMessage("");
+      setCheckPending(false);
     }
   }, [open, preselectedExperience, form.reset]);
 
+  // "Success" needs both: the animation has finished AND the mailer has accepted the request.
+  useEffect(() => {
+    if (phase === "driving" && arrived && sent) setPhase("success");
+  }, [phase, arrived, sent]);
+
+  const onDrivingComplete = useCallback(() => setArrived(true), []);
+
   async function onSubmit(values: FormValues) {
-    setPhase("sending");
+    const token = turnstile.getToken();
+    if (!token) {
+      setCheckPending(true);
+      return;
+    }
+    setCheckPending(false);
+    const current = ++attempt.current;
+    setArrived(false);
+    setSent(false);
     const dep = departures.find((d) => d.date === values.departureDate);
     const experience = findExperience(values.experience);
 
@@ -100,7 +122,7 @@ export function BookingForm({
       minkai_whatsapp: WHATSAPP_URL,
       minkai_phone: WHATSAPP_DISPLAY,
       submitted_at: new Date().toLocaleString("en-US", { timeZone: "Africa/Nairobi" }),
-      cf_turnstile_response: turnstile.getToken() ?? undefined,
+      cf_turnstile_response: token,
     };
 
     setPhase("driving");
@@ -109,22 +131,30 @@ export function BookingForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20000),
       });
+      if (current !== attempt.current) return;
       if (!res.ok) {
-        const e = await res.json().catch(() => ({}) as { error?: string });
-        throw new Error(e.error || `Send failed ${res.status}`);
+        setErrorMessage(
+          res.status === 429
+            ? "Too many requests just now. Please wait a few minutes and try again."
+            : "We could not send your request.",
+        );
+        setPhase("error");
+        return;
       }
-      turnstile.reset();
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Booking failed. Reach us on WhatsApp instead.",
-      );
+      setSent(true);
+    } catch {
+      if (current !== attempt.current) return;
+      setErrorMessage("We could not send your request.");
       setPhase("error");
     }
   }
 
   function reset() {
+    attempt.current += 1;
     form.reset();
+    setCheckPending(false);
     setPhase("form");
     setErrorMessage("");
   }
@@ -132,7 +162,6 @@ export function BookingForm({
   function handleOpenChange(next: boolean) {
     if (!next) reset();
     onOpenChange(next);
-    if (next) setTimeout(() => turnstile.ensureRendered(), 300);
   }
 
   const body = (
@@ -142,7 +171,9 @@ export function BookingForm({
       errorMessage={errorMessage}
       departures={departures}
       onSubmit={onSubmit}
-      onDrivingComplete={() => setPhase("success")}
+      onDrivingComplete={onDrivingComplete}
+      turnstileRef={turnstile.containerRef}
+      checkPending={checkPending}
       onRetry={() => setPhase("form")}
       onDone={() => handleOpenChange(false)}
     />
@@ -172,6 +203,8 @@ function BookingFormBody({
   onDrivingComplete,
   onRetry,
   onDone,
+  turnstileRef,
+  checkPending,
 }: {
   form: ReturnType<typeof useForm<FormValues>>;
   phase: Phase;
@@ -181,6 +214,8 @@ function BookingFormBody({
   onDrivingComplete: () => void;
   onRetry: () => void;
   onDone: () => void;
+  turnstileRef: (node: HTMLDivElement | null) => void;
+  checkPending: boolean;
 }) {
   const {
     register,
@@ -247,19 +282,19 @@ function BookingFormBody({
 
       <div>
         <Label htmlFor="name">Full name</Label>
-        <Input id="name" className="mt-1.5" {...register("name")} />
+        <Input id="name" maxLength={100} className="mt-1.5" {...register("name")} />
         {errors.name && <p className="mt-1 text-xs text-destructive">{errors.name.message}</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" className="mt-1.5" {...register("email")} />
+          <Input id="email" type="email" maxLength={254} className="mt-1.5" {...register("email")} />
           {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
         </div>
         <div>
           <Label htmlFor="phone">Phone number</Label>
-          <Input id="phone" type="tel" className="mt-1.5" {...register("phone")} />
+          <Input id="phone" type="tel" maxLength={20} className="mt-1.5" {...register("phone")} />
           {errors.phone && <p className="mt-1 text-xs text-destructive">{errors.phone.message}</p>}
         </div>
       </div>
@@ -325,8 +360,16 @@ function BookingFormBody({
 
       <div>
         <Label htmlFor="notes">Anything else? (optional)</Label>
-        <Textarea id="notes" className="mt-1.5" {...register("notes")} />
+        <Textarea id="notes" maxLength={1000} className="mt-1.5" {...register("notes")} />
       </div>
+
+      <div ref={turnstileRef} />
+      {checkPending && (
+        <p role="alert" className="text-xs text-destructive">
+          The security check has not finished. Try again in a moment, or{" "}
+          <a href={WHATSAPP_URL} className="underline">message us on WhatsApp</a>.
+        </p>
+      )}
 
       <Button type="submit" size="lg" className="mt-1">
         Start the conversation

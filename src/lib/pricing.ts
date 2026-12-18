@@ -27,6 +27,18 @@ export type PricingState =
   | { status: "error" }
   | { status: "ready"; data: PublicPricing };
 
+/** A wrong or tampered API reply must never crash the homepage or show nonsense prices. */
+function isPricing(v: unknown): v is PublicPricing {
+  const p = v as PublicPricing | null;
+  const price = (n: unknown) => typeof n === "number" && Number.isFinite(n) && n > 0;
+  return (
+    typeof p?.currency === "string" &&
+    typeof p.tier === "string" &&
+    typeof p.lastConfirmed === "string" &&
+    [p.solo?.low, p.solo?.high, p.twoPax?.low, p.twoPax?.high].every(price)
+  );
+}
+
 /**
  * Live pricing, straight from Minkai Admin's public API. Never falls back
  * to a hardcoded number — if the API is unreachable or the base URL isn't
@@ -46,9 +58,10 @@ export function usePublicPricing(): PricingState {
     fetch(`${PUBLIC_API_BASE}/api/public/pricing`)
       .then((res) => {
         if (!res.ok) throw new Error(`pricing ${res.status}`);
-        return res.json() as Promise<PublicPricing>;
+        return res.json() as Promise<unknown>;
       })
       .then((data) => {
+        if (!isPricing(data)) throw new Error("pricing shape");
         if (!cancelled) setState({ status: "ready", data });
       })
       .catch(() => {
